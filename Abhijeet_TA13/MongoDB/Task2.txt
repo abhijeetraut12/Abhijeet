@@ -1,0 +1,32 @@
+db.vehicles.updateOne(
+    { _id: "V2" },
+    {
+        $set: {
+            odometer: 71500
+        },
+        $push: {
+            services: {
+                $each: [
+                    {
+                        date: ISODate("2026-12-16"),
+                        km: 71500,
+                        type: "GENERAL",
+                        cost: 6100,
+                        parts: ["oil", "filter", "coolant"]
+                    }
+                ],
+                $sort: {
+                    date: -1
+                },
+                $slice: 5
+            }
+        }
+    }
+);
+
+
+
+
+-------Verifying 
+
+db.vehicles.findOne({ _id: "V2" });

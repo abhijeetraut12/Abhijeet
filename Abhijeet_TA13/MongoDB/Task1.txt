@@ -1,0 +1,136 @@
+use("service_centre");
+
+db.vehicles.drop();
+db.service_summary.drop();
+
+db.vehicles.insertMany([
+    {
+        _id: "V1",
+        reg_no: "TN09AA1001",
+        model: "Swift",
+        year: 2021,
+        owner: {
+            name: "Karan",
+            phone: "9876500001"
+        },
+        odometer: 48200,
+        services: [
+            {
+                date: ISODate("2025-06-10"),
+                km: 30100,
+                type: "GENERAL",
+                cost: 4200,
+                parts: ["oil", "filter"]
+            },
+            {
+                date: ISODate("2025-12-15"),
+                km: 40050,
+                type: "GENERAL",
+                cost: 4600,
+                parts: ["oil", "filter", "wiper"]
+            },
+            {
+                date: ISODate("2026-06-20"),
+                km: 45800,
+                type: "REPAIR",
+                cost: 12800,
+                parts: ["clutch plate"]
+            }
+        ]
+    },
+    {
+        _id: "V2",
+        reg_no: "TN09AA1002",
+        model: "City",
+        year: 2019,
+        owner: {
+            name: "Leela",
+            phone: "9876500002"
+        },
+        odometer: 71500,
+        services: [
+            {
+                date: ISODate("2025-03-02"),
+                km: 55000,
+                type: "GENERAL",
+                cost: 5200,
+                parts: ["oil", "filter"]
+            },
+            {
+                date: ISODate("2026-02-18"),
+                km: 66400,
+                type: "GENERAL",
+                cost: 5900,
+                parts: ["oil", "filter", "brake pads"]
+            }
+        ]
+    },
+    {
+        _id: "V3",
+        reg_no: "TN09AA1003",
+        model: "Creta",
+        year: 2023,
+        owner: {
+            name: "Mani",
+            phone: "9876500003"
+        },
+        odometer: 15200,
+        services: [
+            {
+                date: ISODate("2025-11-05"),
+                km: 10020,
+                type: "GENERAL",
+                cost: 3800,
+                parts: ["oil"]
+            }
+        ]
+    },
+    {
+        _id: "V4",
+        reg_no: "TN09AA1004",
+        model: "Nexon EV",
+        year: 2024,
+        owner: {
+            name: "Nila"
+        },
+        odometer: 8900,
+        services: []
+    }
+]);
+
+db.vehicles.createIndex(
+    { reg_no: 1 },
+    { unique: true }
+);
+
+
+
+
+
+
+
+------repair > 10000
+
+
+db.vehicles.find({
+    services: {
+        $elemMatch: {
+            type: "REPAIR",
+            cost: { $gt: 10000 }
+        }
+    }
+});
+
+
+
+
+
+
+
+------owners without phone no.
+
+db.vehicles.find({
+    "owner.phone": {
+        $exists: false
+    }
+});
