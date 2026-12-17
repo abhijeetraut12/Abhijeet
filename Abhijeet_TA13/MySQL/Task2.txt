@@ -1,0 +1,83 @@
+-----overlapping rentals
+
+
+SELECT
+    a.car_id,
+    c.model,
+    a.rental_id AS rental_1,
+    b.rental_id AS rental_2,
+    a.start_date AS rental_1_start,
+    a.end_date AS rental_1_end,
+    b.start_date AS rental_2_start,
+    b.end_date AS rental_2_end
+
+FROM rentals a
+
+INNER JOIN rentals b
+    ON a.car_id = b.car_id
+
+INNER JOIN cars c
+    ON a.car_id = c.car_id
+
+WHERE
+    a.rental_id < b.rental_id
+    AND a.status <> 'CANCELLED'
+    AND b.status <> 'CANCELLED'
+    AND a.start_date <= b.end_date
+    AND b.start_date <= a.end_date;
+
+
+
+
+------available SUV , HATCH
+
+SELECT
+    c.car_id,
+    c.reg_no,
+    c.model,
+    c.category,
+    c.daily_rate
+
+FROM cars c
+
+WHERE
+    c.category IN ('SUV', 'HATCH')
+
+    AND NOT EXISTS (
+        SELECT 1
+        FROM rentals r
+        WHERE
+            r.car_id = c.car_id
+            AND r.status <> 'CANCELLED'
+            AND r.start_date <= '2026-12-21'
+            AND r.end_date >= '2026-12-19'
+    )
+
+ORDER BY c.category, c.car_id;
+
+
+
+
+--------invalid customer licences
+
+SELECT
+    r.rental_id,
+    c.model,
+    cu.customer_id,
+    cu.name,
+    cu.licence_expiry,
+    r.start_date,
+    r.end_date,
+    r.status
+
+FROM rentals r
+
+INNER JOIN customers cu
+    ON r.customer_id = cu.customer_id
+
+INNER JOIN cars c
+    ON r.car_id = c.car_id
+
+WHERE
+    r.status = 'BOOKED'
+    AND cu.licence_expiry < r.end_date;

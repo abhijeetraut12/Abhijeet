@@ -1,0 +1,116 @@
+
+----- Creating Databases
+
+
+
+CREATE DATABASE IF NOT EXISTS rental_db;
+
+USE rental_db;
+
+CREATE TABLE cars (
+    car_id INT PRIMARY KEY AUTO_INCREMENT,
+    reg_no VARCHAR(20) NOT NULL UNIQUE,
+    model VARCHAR(100) NOT NULL,
+    category ENUM('HATCH', 'SEDAN', 'SUV') NOT NULL,
+    daily_rate DECIMAL(10,2) NOT NULL,
+    CHECK (daily_rate > 0)
+);
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    licence_expiry DATE NOT NULL
+);
+
+CREATE TABLE rentals (
+    rental_id INT PRIMARY KEY AUTO_INCREMENT,
+    car_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status ENUM('BOOKED', 'COMPLETED', 'CANCELLED') NOT NULL,
+    km_out INT DEFAULT NULL,
+    km_in INT DEFAULT NULL,
+
+    CONSTRAINT fk_rental_car
+        FOREIGN KEY (car_id) REFERENCES cars(car_id),
+
+    CONSTRAINT fk_rental_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+
+    CONSTRAINT chk_rental_dates
+        CHECK (end_date >= start_date),
+
+    CONSTRAINT chk_rental_km
+        CHECK (
+            km_in IS NULL
+            OR km_out IS NULL
+            OR km_in >= km_out
+        )
+);
+
+
+
+
+
+
+
+
+---- Inserting Sample Data
+
+
+
+
+
+
+
+INSERT INTO cars
+(car_id, reg_no, model, category, daily_rate)
+VALUES
+(1, 'TN09AA1001', 'Swift', 'HATCH', 1800),
+(2, 'TN09AA1002', 'City', 'SEDAN', 2600),
+(3, 'TN09AA1003', 'Creta', 'SUV', 3500),
+(4, 'TN09AA1004', 'Nexon EV', 'SUV', 3200),
+(5, 'TN09AA1005', 'i20', 'HATCH', 1900);
+
+
+INSERT INTO customers
+(customer_id, name, licence_expiry)
+VALUES
+(1, 'Karan', '2028-05-31'),
+(2, 'Leela', '2026-12-20'),
+(3, 'Mani', '2027-09-15'),
+(4, 'Nila', '2026-11-30');
+
+
+INSERT INTO rentals
+(
+    rental_id,
+    car_id,
+    customer_id,
+    start_date,
+    end_date,
+    status,
+    km_out,
+    km_in
+)
+VALUES
+(1, 1, 1, '2026-12-01', '2026-12-04', 'COMPLETED', 15200, 15710),
+(2, 2, 2, '2026-12-03', '2026-12-05', 'COMPLETED', 40100, 40380),
+(3, 3, 3, '2026-12-10', '2026-12-15', 'COMPLETED', 22000, 22950),
+(4, 1, 3, '2026-12-12', '2026-12-14', 'COMPLETED', 15710, 15890),
+(5, 3, 1, '2026-12-14', '2026-12-18', 'BOOKED', NULL, NULL),
+(6, 4, 2, '2026-12-18', '2026-12-22', 'BOOKED', NULL, NULL),
+(7, 2, 4, '2026-12-19', '2026-12-21', 'BOOKED', NULL, NULL);
+
+
+
+
+----Verifying Sample Data
+
+
+SELECT * FROM cars;
+
+SELECT * FROM customers;
+
+SELECT * FROM rentals;
